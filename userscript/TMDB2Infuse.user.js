@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TMDB to Infuse
 // @namespace    http://tampermonkey.net/
-// @version      1.0.8
+// @version      1.0.9
 // @description  Seamlessly open TMDB movies and shows in Infuse.
 // @author       xSequip
 // @match        https://www.themoviedb.org/*
@@ -16,12 +16,12 @@
 (function () {
     'use strict';
 
-    // Infuse icon asset (Base64 encoded)
-    const INFUSE_ICON_URL = 'data:image/png;base64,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';
+    // Pure transparent Infuse brand mark (white plate removed, Base64 PNG)
+    const INFUSE_ICON_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAATLElEQVR42u1dCVRUV7Z9hcw4ACKKKCDzLE4oiIg4azSiaafY2pqYqFAqDggqMqmACqIiqEwizh2HaOzuxE736u7V+esnv80fknT76ZX8tb7fWdGgKAh3/3Pfq4ICAamJQeqtdRY18eq9vc/d+5z7hhIEw2JYDIueFnyWbIX0EfOQ5H4Q6UF/RXbofRwYB2SPoQgFDkbUInP4Tez0+xTJXtuQM2mYATVdAJ/7jgtSvI9i99DnODYDOPtL4Pz7wMkooGQaUDQRKJ4MlM4Ezsyn95bSe4uAnDBgV+BNJPt8gK9KTAxIqgv8F5mmSAtIomyvwgkC9sxCIJ8yPsMb2OEIxPUFNvQGYntKsbEPkGAPpLrQiAgiUqZLZOVNARH4PXImhhlQbSv4+yf6IcXnBo5SVpdSpmcNA7Y5AGstgdXGwCoj4GNZ88HfizaRCEl1JQLCgTIiMCuE0Wg4htOr+xgQbg389ODZSPN7jlIC7eBYYCsBH21K4LYCeotk9ADW0ehI8wAKicyC2UCy938je4K3AenmwE/xnUTg16BkHrCHZCS2d+vZ3tZYQyMigYg8QIQWzSVC/Kuxe+QiA+Kq4GdFDCfNr8Sxd8g8fSW50Rb4ptK0ngjd7Q/xO/YEA0neJShcZGMA/3ysHba73sJhqmpSvYAYC92CrxrRZuQnTjQaxlNEAtvdbpMkhXZvApK8LiFrHC8bAbml/sBXxmryho22NBqGks8QCSm+NWTQ23E1pfuVq8iOnIokT5KE0VRW2ugf/PowkkbaNmdgXwiwk8jY6nIDh2a6dC8CtrleQ8Yo2nknqcRsNwKUo4EMelM/IoBGX/oIMmunh8gYM6l7gF+40A0JzlSfU3O11qr9wVc16LVUrm6l0ZAWAMQPZkj0OIriJT3fbgJ2eO2iYU8ZaC/V7B1FgGq5urEvN2aJjLiBf8ehGW9vz4BN/f+GLY7tY7zqNG98NG7uD2wZSL2ITSV2DZ//9oH/uwxbrKO6fL21htpvpJsmrbXRsLYXJ0CSp82OR1lZ9NvTM2DvuEki8NwENZpmMFIQZ6Rfb+Dbt8YMbKUx6lb3uVWXNDr47SAgNfDj1na+bpkMVRNleBogw2NXAY9dZHjiLcOzsTLULmxnWVopA1tO27SUvnuZWVVtXODKrk/Aut7y5na2Zq4MFZ4y3DUXcMekhTAV8MhJwMtp9D8f6Rl8Wj/7QEqI2iUS+a9+Qdu5YsC1V7tnO3ZdAj6WyZvu6M8jCHgLQa145Gldg1jbf+iLAPahIvt/SeAvJvDnE/jzZKieQzHP6k7NprDILk8AW8GzXsC9XurHA7cBVShb2Ytq96PkCUzn0rNCIT3vE/g8+98jAqII/FkyvJwhw4sZJuzFAseDNftXW3VNAlZK4N+31iweeg6oavCVoXMRY1GpU+n5lUJ6FimkhySy+l0CfybFNAEvJpFXTaCYafvdy00zPbocAVWRMjywEzSORz4NBIjrzXvXCxv63tCp8XLpWSBJTw2XnncI/OmU/VOk7X8+XsDzMCoQxltWPn8/KKrLEFBHO/hoMGVx/zbGgNdfexzQmABx3VeTTbDNdS+VkEzj7F/RYLyNpGe2QnqmyqTsjyDwxxH4oQIqgylGGbPKaYPza7JW9u70BPCh+8hR0CoeB71OQP13ZIZEUhP1f5oYL5ce0XgXKYxXKT3vSNXXi8mK7A8XqDQm4EdTjBTwc5BApTM9Duv1P7VpkSM7NQFPvKVysj6cGx4/dm7yXgtRMaJlAsTvOTbfDnEOf9bYeBc0Y7xTpB6lKoIICCMCQnjmE/jDCfxAAU/8KGjfno03e46dw1d0SgKojJOLDZaW8SS4dQJEEn6fY4ytLgmIsaxuq/HWNTXe2ZLxvpimkJ4JJD3hCunh2T9Ckf3+tE0+glhY8O3jXoHNAy6TNw3oVARUjpLJ+UZqG09D30xAPRH7wn2xvs/NNtf8C1RqfqXxTlYxXpKeZ2MU2T9Mkf2+tF1eFG68e5dGKR9JJIW3kRk6rtMQ8NRPkPNM0TaeBlncUkv6SpbakCRdblF6lknSU9/xNjJeQSE9CuMNkYz3Z579QxXZT9JT4UHgD1HIpKNEjmKC7xV2eCXh9nc9Op6AAEHOzUoHUa6RB6X4r0W0eZWq9LCmxjtPabwyhfEKYs0vGS8R0MR4xexXSI/oYYOkyu2BvSBWU/Vkb7T7EkfmOXcoAZQVcp4ZfOO1jHKNC4HsSG9ssPuvRjW/wnhr3lPU/LNUav6JyppfxXiHqRgvlx53hfTw8nqgBP6DvvQ/45uMuBiLCqQFzeo4DxgpyHn26CDKtdkOXEwwZZudsuqWG7NGk22qxqus+Xn2jxPqa/5G0uOjkB7XBukRs5+axfs2ki80c8yBIcH5AC7Embc7AWRecm5gOohyXWxPXVLwlNrlve41mmyrN15BUfPLxJq/XnqGNZaeeuPl0uNA4Pcj8G0p+kiPW6y+NvX/msrl9m3caEfk4s6MVexUfTR9LjTzvkz1c+W62qa6wlUOr1b0+0vTjrdqotB8zc+z3+914+XSw7t0Lj18vopPGt61FESjb5GEjf2u43+/bb/zkkgT5VwXRU2tDxmaf621z8jKdblddWeTjGs+ck2qnmNWLRrvJEGl5pc1rvkDGtf8jYy3nyQ993pTWBEBZoLYX7Tah8QPLm03AqoiBTkf1g0h4M3PhSbvia+V62P7auLCA1/OtflRWfM/a6Hmf814HRqMl0vPvZ7ScQt+IImXuW/sxFMC1rcLAS+mCHJeWbQcgiJUnzf3GVm5vraxOinK5sX8wZ+LxhvSRuPt32C8Sunh2c+jTVMhMRZVyI8arHcCyNzkL2caizrLje7ldEHxVzUUr81o6bn4WrneR+sC93XPws2r1TVeUXr4oVVjiZQ2z0fFDy7W/1zQbJm8eq45NTo9xFpb89A/ASIJK8f6VkbYfKc62SZKj4rxPlA1XhXpuWPECVPnDG7zGhQu1u/cUU2UkbxmYU9qeEzFdp83PS1GVCuvRcnK28u3qguSLCqnOp9tk/EqpOdODwG3ZZJ8qjUtnuCyTa8782p+D/mrZTZ4tdhCnO7VItqNgPomcs7QFRX+lo9e63htVYxXcVbHbSNpJPCpDrUIiLW5qV8CFhEBH9nj1bKe0hEnDYM613YnQOxjVs1yqAiy+6qR8Sprfn7Ghqki+wWpd1H79Eh+0tnx5X5624Hapcby2piBqF3ZB7VLjKQZSE1iSccQIErSqYNmFcFOqQ8HmdVw41Wt+bnxcunh0qT2uUtyK+mUyK1DPtTbxtctN5bXbXBC3Rob1C0zEqeBNYwOI6B+ZnfexBEPBvX6sanx8seNZkHbes7rBltg+xB+wUie3jaarTSRsy1DwNb2JX00kqaDV6gZH4jR4QSIvrBuuf0D1wFfKI2XB5/I0+ikAH7ByK6hQKLHb/R3THi1qRyJnnwORGL9I5mm0SkIUC4PArw237c1q+YlssanxMT1ly6b2minRwLWEAHJPtKXaXeaeaciALtGzqU6/qlW5yTFOwCHImgk6JOAaCKAXw7EL4J4CwjAt5f4uUgZGp+LpOoB252A/EnADn1KULSZHLuCiG3HLk8A9k9yw4a+f9XZNQn81gpHRAIK9EsAvypx6+AuTQBS/D9AjGWVTq/MySIDzh3Hr19ep78NjzGXIzNYuk5Xuwv0OoQAnFtvQmVisc5PiV9nSdkfCmQGkg/MGKNfAvaGSPVuFyMAu4aPQaztD3q5eHwrVYWlU0iGPO/i9vfGeiTAQo6sMKp1XbsUAUj13YZoE6af+1iQ/Owj/S+eSPLjeUC/O8IJ2D+ejMatSxCA/BluiLe/jjX86npulorQJQHx1sBxkp+9Aa9weKa7/gk4MAFI8uj0BCBz6AJssHiOGJ6l3Cj1QEKMKZBDWJRNBpJdz+o/ozgBByfxodZpCcCfckyQ5pqNWGNgLZ8k40A1Q4IuSs8kO+AkKUKmD0P2eP3f8RFyIiCX31DPq1MSgNwwT2zv+zVi6TvW8+pE1jIJ2hDBwd/SGyikkvzwaGCn3572MTO5pRx5/AZN3p2OAGQHRiPB4iU20vo38IMjbyBhjYYEKME/EkDGG8FvVvVH3NFj5dNoJ9daycnYiHEf7QhYZaQzAvDJcjOkO59EHD+nn89KCmgzCeqOgtUEfnwfCXyu+zs9f0LBfOv2K+eSfdfgMElQBnV9a7S4T9CGvn/XjeSMDEeK9U3E0zq38BlJJQky3ZMQQ+Vmsj1QNJKCdD/V7SZK3vds5/mTyLHYS5p3cJx2d0vZaH9G+23xTEYigbKVHwzn5aCeSBBvHGhBZaYLGS5JzqFR1HB5/xbn11kL7b3g5h9NkOLzEEXv0g4P0Hw+KDVQ42uwcPFX9tg78HNsp/VsI7nZKjQhgZ7HCbohgd+nLt4GyPUFTpHk7PHj98hL6dhZxBTfZORPB7JGSTdYVRf8tb1u4cscC42+O89/DnZZPcQOAjiR1rVdaCAhQdDdSOAhN6NMdwRKqMkqniDpfXb4hI6fQ7+WakGj4CeUvAekB7ThtmVGDYbNR0xqoNoXReMPCaY45JqHVFpPMgGdRCGSIKiQ0Mwo0ISEaNrGzVTlZFOld5Kyfv8wXulcQdFCa6GzLNgTOhZpfs9QFEXDkmrhzf2ke3tyoFcpbsrEH/PX+I2T+BkD/Hm8U47ax6FPjPPDPtsbSCNAUylSBBUSZCokyF73A3VHwjputCStBWOAE7zY8K1A5shlQmdckD4qGEle98S+IG8qbSxlSuIQ6WhZnIN00CbBGeLtzfhdrLa5ZeLHb2RqgV/gF8v2mNewXQLYTgK5WRKUI0HWWI5eI0FomYR1POspSfa6U3lJnf6RsXxm8z+QN8NV6MwLChbZYYdnGVLJnPgsaQ5pJb+Za0YwPzAhEbHF8QfsC5+i1nq/SuvJDg86xzII+HSK3RREAt5IgnIkNPUDhSk3NxJiaWQm2lISUQKdoh5nP5XY6f45uJbUdW4Ii9OrnZDivwKJ7vuR4FSC7e6F2OqymYAfq3bWnxw9meX0+ifbQ6BnUqiQALVHQjMkbFIhIc6UwB5MRkt1fQllfqb3PWQFzxK644K73xixQtedLLsH2F5BimZIaPtIaM6YlXLED6KTNx3g5SVVdIdpxGaQ0Z5badctwWdXoxzYsQFfsmwCOItinwoBShLSNZUjmcITBImEeJKcNCoajo5USI4fw/4R24XuurCTfvNZntVjlkPA7qdoSsJelVGQoQUJPBLNyaOoUCiNJMnhfuX9TxwO6553YWdfxZmzE0MKWa4R2EEC9ABFSyQoR4FGcsQbNpKcndZktIGS5OSS0WZ5nceFj3t3T72/vtiFFdl+zQ4TiLkUh4S2k6BKQFtISDKmXoVq++IQAp9K5gM+L5E74sPuCfzdb2TsvP9qVmz9hB01BcuTQSsSVKqj10mgzN9pCRx0o9qeJKcohB8+/HcURQ7tnuD/LaU3O+18gZX2Ayu1ByswB8snAvIEaD0SlOWpkoQ0kpw9VNsXUG1/mjraPH+GXL8M/HCxe/42Gbs0Zjo75fQTO+cF+gtWZAV2lLT/CAGXL+iOhF1EaDrV9gcHkdFSN1tKzeEh91soCp3Wfauc8/772FlPsEujwU67EPiWBD4BdVSQQlckpNM693JivSjrqcI5FkD1vdcn+Dy2e/7gD+7/mxH7dcAZdnEk2KdhlPnOYIXmjcHXFQl7qHnLsQUrDqTvoa42370WhSM2Cd15Yed89rHLY8GuhIOd6E+ab9I8+FqRQOvLIjPPHwRWNoa+ZxStx/0frCw8uHuDfzk0mF0YBvbbGQTMQLBjRi0DrykJ2bx/6EmjyoOkLZQIpr/HPMrw58ReQndf2DnvMnb9PZAEETCmbQNfSUBbSMghyckjySn1J8kJpv91rkTZ6KWCYSHtf3DDhHT/KfvdLIglZ2uyozYJtK5cMyLVAexkENhxH3rs/DW7MN3fgLwy+3+/aJio+5+OVVQ8gvqhJKARCbxspSrnuCtJDslbkVMtOxGQhjvfGn53uBEBnwRNZ7+ZBnZhuHry0xoJ+SQ5BX3IT9wp830JfMcKnA+dZUC7WQKGEgHTtSdAJIHLF1VPJXak9dRLlFITd8LtCj6bM8iAdEsEfLl4GLsaAfDav8hCCwJkUt9wYgCB70bS07+GnRsqNyD8JhOu+N6YXQp+gi+iCDx79U2YBy9b+XQFL2FPOtJ6HP4TVycNN6Db9iaslP1hCZWhgWrKEM96qnJKrAl8qnSOU6l5xq0QN9KsDKiqQ8BnE4PZpTEA7wV4Bh/r0Yasp88U96LPD5KmLY73fcoujTb8grYWZryPmzF4N8xB5ZndnBxxuVFq/XlfacLulNO/sCsRngYUtZYi3+Ps2lSIXfEn1DiVEcjFPSXAefCML1MAfymYZ34NEZfIz5AwoKe7viBDnBG9Ph+MG/OVCGlq+uIoiJN1VDGxCyN41t8n2ZpiQEwfJHw+J4id9ThEvcEtkQzyBxF0btJnPf6VnfPegL/E9DEg1R5l6ne5A0nv3XE5xB23vuhpQMSwdOjy/x9KI2pL8mPYAAAAAElFTkSuQmCC';
 
-    // Premium styling for Infuse injection
+    // Theme-adaptive pure-icon styling for Infuse injection on TMDB
     const css = `
-/* Common button style for consistency */
+/* Base bare icon button (cards, search, recommendations, episodes, seasons) */
 .infuse-btn-common {
     display: inline-flex !important;
     align-items: center !important;
@@ -29,123 +29,165 @@
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     white-space: nowrap !important;
-    height: auto !important;
-    min-height: unset !important;
-    max-height: unset !important;
-    min-width: unset !important;
-    width: fit-content !important;
     box-sizing: border-box !important;
-    background: linear-gradient(135deg, #ff5722 0%, #e64a19 100%);
-    color: white !important;
-    border-radius: 6px;
-    padding: 4px 10px;
-    margin-left: 10px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 13px;
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    cursor: pointer !important;
     text-decoration: none !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 3px 8px rgba(255, 87, 34, 0.3);
-    border: none;
-    gap: 10px;
-    vertical-align: middle;
-    line-height: normal;
+    vertical-align: middle !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-.infuse-btn-common:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 5px 12px rgba(255, 87, 34, 0.45);
-    background: linear-gradient(135deg, #ff7043 0%, #f4511e 100%);
+.infuse-btn-common:hover,
+.infuse-btn-common:focus-visible {
+    background: rgba(127, 127, 127, 0.14) !important;
+    background: light-dark(rgba(0, 0, 0, 0.055), rgba(255, 255, 255, 0.1)) !important;
+    border-color: rgba(255, 85, 0, 0.7) !important;
+    box-shadow: 0 0 8px rgba(255, 85, 0, 0.28) !important;
+    box-shadow: 0 0 8px light-dark(rgba(255, 85, 0, 0.22), rgba(255, 85, 0, 0.38)) !important;
+    transform: scale(1.06);
+    outline: none !important;
 }
 
 .infuse-btn-common:active {
-    transform: translateY(1px);
+    transform: scale(0.95);
 }
 
 .infuse-btn-common img {
-    display: inline-block !important;
+    display: block !important;
     margin: 0 !important;
     padding: 0 !important;
-    border-radius: 3px !important;
+    border-radius: 0 !important;
+    object-fit: contain !important;
     flex-shrink: 0 !important;
     max-width: unset !important;
     max-height: unset !important;
+    pointer-events: none !important;
+    opacity: 0.94;
+    transition: opacity 0.15s ease;
 }
 
-.infuse-btn-text {
-    font-family: inherit;
-    line-height: 1;
-    white-space: nowrap !important;
-    display: inline-block !important;
+.infuse-btn-common:hover img,
+.infuse-btn-common:focus-visible img {
+    opacity: 1;
 }
 
-/* Header button specific style */
+/* Detail page header action button (matches TMDB 46x46 circular ul.actions buttons) */
 .infuse-inject-btn {
-    padding: 6px 14px;
-    font-size: 13px;
-    border-radius: 8px;
-    margin: 5px;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 50% !important;
+    margin: 0 !important;
+    background: rgba(3, 37, 65, 0.92) !important;
+    background: light-dark(rgba(3, 37, 65, 0.92), rgba(18, 31, 46, 0.9)) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+    backdrop-filter: blur(6px) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28) !important;
+}
+
+.infuse-inject-btn:hover,
+.infuse-inject-btn:focus-visible {
+    background: rgba(3, 37, 65, 0.96) !important;
+    background: light-dark(rgba(3, 37, 65, 0.96), rgba(30, 46, 66, 0.96)) !important;
+    border-color: #ff5500 !important;
+    box-shadow: 0 0 12px rgba(255, 85, 0, 0.5) !important;
+    transform: scale(1.06);
 }
 
 .infuse-inject-icon {
-    width: 20px;
-    height: 20px;
-    object-fit: contain;
+    width: 22px !important;
+    height: 22px !important;
+    object-fit: contain !important;
+    opacity: 1 !important;
 }
 
-/* Specific styling for the JustWatch/OTT filter section injection */
+/* Where to Watch / OTT provider tile (matches native square provider icons) */
 .ott_filter li.infuse-list-item {
     display: inline-flex;
     align-items: center;
     margin-right: 12px;
-    height: 48px; /* Match TMDB icons container height */
+    height: 48px;
 }
 
 .infuse-provider-btn {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 8px !important;
     margin-left: 0 !important;
-    padding: 6px 12px;
+    background: rgba(127, 127, 127, 0.1) !important;
+    background: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.08)) !important;
+    border: 1px solid rgba(127, 127, 127, 0.22) !important;
+    border-color: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.16)) !important;
 }
 
-/* Episode and Season link specific tweaks */
-.infuse-episode-link, .infuse-season-inline-link {
-    margin-left: 12px !important;
-    padding: 3px 8px;
-    font-size: 12px;
-    vertical-align: middle;
-    transform: translateY(-3px);
+.infuse-provider-btn img {
+    width: 24px !important;
+    height: 24px !important;
+}
+
+/* Episode and Season inline icons */
+.infuse-episode-link,
+.infuse-season-inline-link {
+    margin-left: 8px !important;
+    vertical-align: middle !important;
+    transform: translateY(-1px);
+}
+
+.infuse-episode-link {
+    width: 26px !important;
+    height: 26px !important;
+}
+
+.infuse-episode-link img {
+    width: 18px !important;
+    height: 18px !important;
 }
 
 .infuse-season-inline-link {
-    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    width: 28px !important;
+    height: 28px !important;
 }
 
-.infuse-season-inline-link:hover {
-    transform: scale(1.05) translateY(-1px);
+.infuse-season-inline-link img {
+    width: 20px !important;
+    height: 20px !important;
 }
 
-.infuse-search-result-btn {
-    display: inline-flex !important;
-    margin-top: 4px !important;
-    margin-left: 0 !important; /* Force left alignment with title */
-    padding: 3px 10px;
-    font-size: 11px;
-    border-radius: 4px;
-    width: fit-content !important;
+.infuse-season-inline-link:hover,
+.infuse-season-inline-link:focus-visible {
+    transform: translateY(-1px) scale(1.08);
 }
 
-.infuse-search-result-btn img {
-    width: 12px !important;
-    height: 12px !important;
-}
-
-/* Container to force the search button to its own line below Name and Date */
+/* Search Result Card */
 .infuse-search-btn-container {
     width: 100% !important;
     display: block !important;
     clear: both;
+    margin-top: 2px !important;
+    line-height: 1;
+}
+
+.infuse-search-result-btn {
+    width: 24px !important;
+    height: 24px !important;
+    margin-left: 0 !important;
+}
+
+.infuse-search-result-btn img {
+    width: 18px !important;
+    height: 18px !important;
 }
 
 /* Ensure search card title area flows naturally */
@@ -157,7 +199,7 @@
     align-items: center;
 }
 
-/* Grid Card (Popular, etc.) specific button styling */
+/* Grid Card (Homepage, Popular, Discover, etc.) */
 .infuse-grid-btn-container {
     width: 100% !important;
     display: block !important;
@@ -167,48 +209,79 @@
 }
 
 .infuse-grid-btn {
-    padding: 3px 8px !important;
-    font-size: 11px !important;
-    border-radius: 4px;
-    margin: 0 !important; /* Force left alignment and match TMDB card spacing */
-    justify-content: flex-start !important;
-    gap: 8px !important;
-    line-height: 1 !important;
-    width: fit-content !important;
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
 }
 
 .infuse-grid-btn img {
-    width: 13px !important;
-    height: 13px !important;
+    width: 18px !important;
+    height: 18px !important;
 }
 
-/* Known For scroller (Person page) specific tweaks */
-ul.horizontal_media_list li a.infuse-grid-btn {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    white-space: nowrap !important;
-    width: fit-content !important;
-    min-width: unset !important;
-    height: auto !important;
-    max-height: unset !important;
-    justify-content: center !important;
-    margin: 4px auto 0 auto !important;
-}
-
-ul.horizontal_media_list li .infuse-grid-btn-container {
-    width: 100% !important;
-    display: flex !important;
-    justify-content: center !important;
-    margin-top: 4px !important;
+/* Known For scroller (Person page) specific tweaks:
+   Center the title+icon stack under the poster while aligning the icon
+   flush with the left edge of the title text itself. */
+ul.horizontal_media_list li p.infuse-known-for-p {
     text-align: center !important;
 }
 
+ul.horizontal_media_list li .infuse-known-for-stack {
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    max-width: 100% !important;
+}
+
+ul.horizontal_media_list li .infuse-known-for-stack > a.title {
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    text-align: left !important;
+}
+
+ul.horizontal_media_list li .infuse-grid-btn-container {
+    width: auto !important;
+    display: inline-flex !important;
+    justify-content: flex-start !important;
+    margin-top: 2px !important;
+    text-align: left !important;
+}
+
+ul.horizontal_media_list li a.infuse-grid-btn {
+    display: inline-flex !important;
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 0 !important;
+    max-height: unset !important;
+    justify-content: center !important;
+    margin: 0 !important;
+}
+
 ul.horizontal_media_list li a.infuse-grid-btn img {
-    display: inline-block !important;
-    width: 13px !important;
-    height: 13px !important;
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
     flex-shrink: 0 !important;
+}
+
+/* Person page credits list inline icon */
+.infuse-credit-link {
+    width: 22px !important;
+    height: 22px !important;
+    margin-left: 6px !important;
+    vertical-align: middle !important;
+    transform: translateY(-1px);
+}
+
+.infuse-credit-link img {
+    width: 15px !important;
+    height: 15px !important;
+}
+
+.infuse-credit-link:hover,
+.infuse-credit-link:focus-visible {
+    transform: translateY(-1px) scale(1.08);
 }
 
 /* Fix: Force TMDB recommendation card p-container to allow flex wrapping */
@@ -221,30 +294,31 @@ p.tv.flex {
     flex-wrap: wrap !important;
 }
 
-/* Recommendation Card specific button styling */
+/* Recommendation Card */
 .infuse-recommendation-btn-container {
     width: 100% !important;
     display: block !important;
-    margin-top: 4px;
+    margin-top: 2px;
+    line-height: 1;
 }
 
 .infuse-recommendation-btn {
-    padding: 3px 8px !important;
-    font-size: 11px !important;
-    border-radius: 4px;
+    width: 24px !important;
+    height: 24px !important;
     margin-left: 0 !important;
-    justify-content: flex-start !important;
-    gap: 8px !important;
 }
 
 .infuse-recommendation-btn img {
-    width: 13px !important;
-    height: 13px !important;
+    width: 17px !important;
+    height: 17px !important;
 }
 
-/* Mutation proofing */
-.infuse-icon-injected {
-    /* Marker class */
+@media (prefers-reduced-motion: reduce) {
+    .infuse-btn-common,
+    .infuse-btn-common img {
+        transition: none !important;
+        transform: none !important;
+    }
 }
     `;
 
@@ -259,17 +333,41 @@ p.tv.flex {
     }
 
     /**
-     * Creates a standard Infuse icon button with text
+     * Builds a descriptive tooltip for a given Infuse deep link
      */
-    function createInfuseIcon(deepLink, className, size = '16px', showText = true) {
+    function getInfuseTooltip(deepLink) {
+        if (!deepLink) return '在 Infuse 中打开';
+        const epMatch = deepLink.match(/^infuse:\/\/series\/\d+-(\d+)-(\d+)$/);
+        if (epMatch) {
+            const s = String(epMatch[1]).padStart(2, '0');
+            const e = String(epMatch[2]).padStart(2, '0');
+            return `在 Infuse 中打开 (S${s}E${e})`;
+        }
+        const seasonMatch = deepLink.match(/^infuse:\/\/series\/\d+-(\d+)$/);
+        if (seasonMatch) {
+            return `在 Infuse 中打开 (第 ${seasonMatch[1]} 季)`;
+        }
+        if (deepLink.startsWith('infuse://series/')) {
+            return '在 Infuse 中打开 (剧集)';
+        }
+        if (deepLink.startsWith('infuse://movie/')) {
+            return '在 Infuse 中打开 (电影)';
+        }
+        return '在 Infuse 中打开';
+    }
+
+    /**
+     * Creates a clean pure-icon Infuse button
+     */
+    function createInfuseIcon(deepLink, className, size = '18px') {
         const a = document.createElement('a');
+        const label = getInfuseTooltip(deepLink);
         a.className = `${className} infuse-icon-injected infuse-btn-common`;
         a.href = deepLink;
+        a.title = label;
+        a.setAttribute('aria-label', label);
 
-        a.innerHTML = `
-            <img src="${INFUSE_ICON_URL}" style="width:${size}; height:${size};" />
-            ${showText ? '<span class="infuse-btn-text">Infuse</span>' : ''}
-        `;
+        a.innerHTML = `<img src="${INFUSE_ICON_URL}" alt="Infuse" style="width:${size}; height:${size};" />`;
         return a;
     }
 
@@ -311,6 +409,7 @@ p.tv.flex {
         injectSearchResults();
         injectGridCards();
         injectRecommendations();
+        injectPersonCredits();
     }
 
     function injectWhereToWatch() {
@@ -321,7 +420,7 @@ p.tv.flex {
             if (!deepLink) return;
             const li = document.createElement('li');
             li.className = 'infuse-list-item infuse-icon-injected';
-            const a = createInfuseIcon(deepLink, 'infuse-provider-btn', '18px');
+            const a = createInfuseIcon(deepLink, 'infuse-provider-btn', '24px');
             li.appendChild(a);
             list.prepend(li);
         });
@@ -332,15 +431,15 @@ p.tv.flex {
         if (actions && !isAlreadyInjected(actions)) {
             const deepLink = parseTmdbToInfuse(window.location.pathname);
             if (!deepLink) return;
+            const label = getInfuseTooltip(deepLink);
             const li = document.createElement('li');
             li.className = 'infuse-icon-injected';
             const a = document.createElement('a');
             a.className = 'infuse-inject-btn infuse-btn-common infuse-icon-injected';
             a.href = deepLink;
-            a.innerHTML = `
-                <img src="${INFUSE_ICON_URL}" class="infuse-inject-icon" />
-                <span>Infuse</span>
-            `;
+            a.title = label;
+            a.setAttribute('aria-label', label);
+            a.innerHTML = `<img src="${INFUSE_ICON_URL}" alt="Infuse" class="infuse-inject-icon" />`;
             li.appendChild(a);
             actions.appendChild(li);
         }
@@ -355,7 +454,7 @@ p.tv.flex {
                 const match = link.getAttribute('href').match(/\/tv\/(\d+)[^/]*\/season\/(\d+)\/episode\/(\d+)/);
                 if (match) {
                     const deepLink = `infuse://series/${match[1]}-${match[2]}-${match[3]}`;
-                    const infuseLink = createInfuseIcon(deepLink, 'infuse-episode-link', '16px');
+                    const infuseLink = createInfuseIcon(deepLink, 'infuse-episode-link', '18px');
                     link.parentNode.insertBefore(infuseLink, link.nextSibling);
                 }
             }
@@ -376,7 +475,7 @@ p.tv.flex {
             const match = href.match(/\/tv\/(\d+)[^/]*\/season\/(\d+)/);
             if (match) {
                 const deepLink = `infuse://series/${match[1]}-${match[2]}`;
-                const infuseLink = createInfuseIcon(deepLink, 'infuse-season-inline-link', '18px');
+                const infuseLink = createInfuseIcon(deepLink, 'infuse-season-inline-link', '20px');
                 parent.appendChild(infuseLink);
             }
         });
@@ -401,7 +500,7 @@ p.tv.flex {
                 if (deepLink) {
                     const container = document.createElement('div');
                     container.className = 'infuse-search-btn-container infuse-icon-injected';
-                    const infuseLink = createInfuseIcon(deepLink, 'infuse-search-result-btn', '14px');
+                    const infuseLink = createInfuseIcon(deepLink, 'infuse-search-result-btn', '18px');
                     container.appendChild(infuseLink);
                     titleContainer.appendChild(container);
                 }
@@ -428,13 +527,24 @@ p.tv.flex {
             if (titleLink) {
                 const deepLink = parseTmdbToInfuse(titleLink.getAttribute('href'));
                 if (deepLink) {
-                    // Find date element
-                    const dateElement = content.querySelector('.release_date, span.release_date, span.subheader, p');
                     const container = document.createElement('div');
                     container.className = 'infuse-grid-btn-container infuse-icon-injected';
-                    const infuseLink = createInfuseIcon(deepLink, 'infuse-grid-btn', '14px');
+                    const infuseLink = createInfuseIcon(deepLink, 'infuse-grid-btn', '18px');
                     container.appendChild(infuseLink);
 
+                    // Person page Known For scroller: align icon with the left edge of the centered title
+                    if (card.closest('#known_for_scroller') && content.tagName === 'P' && titleLink.parentNode === content) {
+                        content.classList.add('infuse-known-for-p');
+                        const stack = document.createElement('span');
+                        stack.className = 'infuse-known-for-stack';
+                        content.insertBefore(stack, titleLink);
+                        stack.appendChild(titleLink);
+                        stack.appendChild(container);
+                        return;
+                    }
+
+                    // Find date element
+                    const dateElement = content.querySelector('.release_date, span.release_date, span.subheader, p');
                     if (dateElement && dateElement.parentNode) {
                         dateElement.parentNode.insertBefore(container, dateElement.nextSibling);
                     } else if (content.tagName === 'P' && content.parentNode) {
@@ -460,10 +570,26 @@ p.tv.flex {
                 if (deepLink) {
                     const btnContainer = document.createElement('div');
                     btnContainer.className = 'infuse-recommendation-btn-container infuse-icon-injected';
-                    const infuseLink = createInfuseIcon(deepLink, 'infuse-recommendation-btn', '13px');
+                    const infuseLink = createInfuseIcon(deepLink, 'infuse-recommendation-btn', '17px');
                     btnContainer.appendChild(infuseLink);
-                    info.appendChild(btnContainer); // Append to the info box, not directly into the p.flex row
+                    info.appendChild(btnContainer);
                 }
+            }
+        });
+    }
+
+    function injectPersonCredits() {
+        const roleCells = document.querySelectorAll('table.credit_group td.role');
+        roleCells.forEach(cell => {
+            if (isAlreadyInjected(cell)) return;
+
+            const titleLink = cell.querySelector(':scope > a[href*="/movie/"], :scope > a[href*="/tv/"]');
+            if (!titleLink) return;
+
+            const deepLink = parseTmdbToInfuse(titleLink.getAttribute('href'));
+            if (deepLink) {
+                const infuseLink = createInfuseIcon(deepLink, 'infuse-credit-link', '15px');
+                titleLink.parentNode.insertBefore(infuseLink, titleLink.nextSibling);
             }
         });
     }

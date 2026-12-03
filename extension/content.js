@@ -1,10 +1,10 @@
 /**
  * TMDB to Infuse Content Script
- * Injects Infuse deep links into TMDB pages.
+ * Injects theme-adaptive Infuse deep link icons into TMDB pages.
  */
 
-// Infuse icon asset (using extension icon via chrome.runtime.getURL)
-const INFUSE_ICON_URL = chrome.runtime.getURL('icons/infuse.png');
+// Pure transparent Infuse brand mark (white plate removed)
+const INFUSE_ICON_URL = chrome.runtime.getURL('icons/infuse-mark.png');
 
 /**
  * Robust check if an Infuse icon is already injected in a container
@@ -15,22 +15,46 @@ function isAlreadyInjected(container) {
 }
 
 /**
- * Creates a standard Infuse icon button with text
+ * Builds a descriptive tooltip for a given Infuse deep link
  */
-function createInfuseIcon(deepLink, className, size = '16px', showText = true) {
+function getInfuseTooltip(deepLink) {
+  if (!deepLink) return '在 Infuse 中打开';
+  const epMatch = deepLink.match(/^infuse:\/\/series\/\d+-(\d+)-(\d+)$/);
+  if (epMatch) {
+    const s = String(epMatch[1]).padStart(2, '0');
+    const e = String(epMatch[2]).padStart(2, '0');
+    return `在 Infuse 中打开 (S${s}E${e})`;
+  }
+  const seasonMatch = deepLink.match(/^infuse:\/\/series\/\d+-(\d+)$/);
+  if (seasonMatch) {
+    return `在 Infuse 中打开 (第 ${seasonMatch[1]} 季)`;
+  }
+  if (deepLink.startsWith('infuse://series/')) {
+    return '在 Infuse 中打开 (剧集)';
+  }
+  if (deepLink.startsWith('infuse://movie/')) {
+    return '在 Infuse 中打开 (电影)';
+  }
+  return '在 Infuse 中打开';
+}
+
+/**
+ * Creates a clean pure-icon Infuse button
+ */
+function createInfuseIcon(deepLink, className, size = '18px') {
   const a = document.createElement('a');
+  const label = getInfuseTooltip(deepLink);
   a.className = `${className} infuse-icon-injected infuse-btn-common`;
   a.href = deepLink;
+  a.title = label;
+  a.setAttribute('aria-label', label);
 
-  a.innerHTML = `
-    <img src="${INFUSE_ICON_URL}" style="width:${size}; height:${size};" />
-    ${showText ? '<span class="infuse-btn-text">Infuse</span>' : ''}
-  `;
+  a.innerHTML = `<img src="${INFUSE_ICON_URL}" alt="Infuse" style="width:${size}; height:${size};" />`;
   return a;
 }
 
 // Observe the DOM for dynamic sections or pages
-const observer = new MutationObserver((mutations) => {
+const observer = new MutationObserver(() => {
   injectInfuseUI();
 });
 
@@ -47,6 +71,7 @@ function injectInfuseUI() {
   injectSearchResults();
   injectGridCards();
   injectRecommendations();
+  injectPersonCredits();
 }
 
 /**
@@ -62,14 +87,14 @@ function injectWhereToWatch() {
 
     const li = document.createElement('li');
     li.className = 'infuse-list-item infuse-icon-injected';
-    const a = createInfuseIcon(deepLink, 'infuse-provider-btn', '18px');
+    const a = createInfuseIcon(deepLink, 'infuse-provider-btn', '24px');
     li.appendChild(a);
     list.prepend(li);
   });
 }
 
 /**
- * Injects a prominent Infuse button in the movie/TV header area
+ * Injects a circular Infuse icon button in the movie/TV header actions bar
  */
 function injectMovieHeader() {
   const actions = document.querySelector('ul.actions');
@@ -77,15 +102,15 @@ function injectMovieHeader() {
     const deepLink = getDeepLinkForCurrentPage();
     if (!deepLink) return;
 
+    const label = getInfuseTooltip(deepLink);
     const li = document.createElement('li');
     li.className = 'infuse-icon-injected';
     const a = document.createElement('a');
     a.className = 'infuse-inject-btn infuse-btn-common infuse-icon-injected';
     a.href = deepLink;
-    a.innerHTML = `
-      <img src="${INFUSE_ICON_URL}" class="infuse-inject-icon" />
-      <span>Infuse</span>
-    `;
+    a.title = label;
+    a.setAttribute('aria-label', label);
+    a.innerHTML = `<img src="${INFUSE_ICON_URL}" alt="Infuse" class="infuse-inject-icon" />`;
     li.appendChild(a);
     actions.appendChild(li);
   }
@@ -104,7 +129,7 @@ function injectEpisodeItems() {
       const match = link.getAttribute('href').match(/\/tv\/(\d+)[^/]*\/season\/(\d+)\/episode\/(\d+)/);
       if (match) {
         const deepLink = `infuse://series/${match[1]}-${match[2]}-${match[3]}`;
-        const infuseLink = createInfuseIcon(deepLink, 'infuse-episode-link', '16px');
+        const infuseLink = createInfuseIcon(deepLink, 'infuse-episode-link', '18px');
         link.parentNode.insertBefore(infuseLink, link.nextSibling);
       }
     }
@@ -131,7 +156,7 @@ function injectTVSeasonSections() {
     const match = href.match(/\/tv\/(\d+)[^/]*\/season\/(\d+)/);
     if (match) {
       const deepLink = `infuse://series/${match[1]}-${match[2]}`;
-      const infuseLink = createInfuseIcon(deepLink, 'infuse-season-inline-link', '18px');
+      const infuseLink = createInfuseIcon(deepLink, 'infuse-season-inline-link', '20px');
       parent.appendChild(infuseLink);
     }
   });
@@ -159,7 +184,7 @@ function injectSearchResults() {
       if (deepLink) {
         const container = document.createElement('div');
         container.className = 'infuse-search-btn-container infuse-icon-injected';
-        const infuseLink = createInfuseIcon(deepLink, 'infuse-search-result-btn', '14px');
+        const infuseLink = createInfuseIcon(deepLink, 'infuse-search-result-btn', '18px');
         container.appendChild(infuseLink);
         titleContainer.appendChild(container);
       }
@@ -189,13 +214,24 @@ function injectGridCards() {
     if (titleLink) {
       const deepLink = parseTmdbToInfuse(titleLink.getAttribute('href'));
       if (deepLink) {
-        // Find date element
-        const dateElement = content.querySelector('.release_date, span.release_date, span.subheader, p');
         const container = document.createElement('div');
         container.className = 'infuse-grid-btn-container infuse-icon-injected';
-        const infuseLink = createInfuseIcon(deepLink, 'infuse-grid-btn', '14px');
+        const infuseLink = createInfuseIcon(deepLink, 'infuse-grid-btn', '18px');
         container.appendChild(infuseLink);
 
+        // Person page Known For scroller: align icon with the left edge of the centered title
+        if (card.closest('#known_for_scroller') && content.tagName === 'P' && titleLink.parentNode === content) {
+          content.classList.add('infuse-known-for-p');
+          const stack = document.createElement('span');
+          stack.className = 'infuse-known-for-stack';
+          content.insertBefore(stack, titleLink);
+          stack.appendChild(titleLink);
+          stack.appendChild(container);
+          return;
+        }
+
+        // Find date element
+        const dateElement = content.querySelector('.release_date, span.release_date, span.subheader, p');
         if (dateElement && dateElement.parentNode) {
           dateElement.parentNode.insertBefore(container, dateElement.nextSibling);
         } else if (content.tagName === 'P' && content.parentNode) {
@@ -224,10 +260,29 @@ function injectRecommendations() {
       if (deepLink) {
         const btnContainer = document.createElement('div');
         btnContainer.className = 'infuse-recommendation-btn-container infuse-icon-injected';
-        const infuseLink = createInfuseIcon(deepLink, 'infuse-recommendation-btn', '13px');
+        const infuseLink = createInfuseIcon(deepLink, 'infuse-recommendation-btn', '17px');
         btnContainer.appendChild(infuseLink);
-        info.appendChild(btnContainer); // Append below the main info box/title row
+        info.appendChild(btnContainer);
       }
+    }
+  });
+}
+
+/**
+ * Injects Infuse icons into Person page credits table (Acting, Production, etc.)
+ */
+function injectPersonCredits() {
+  const roleCells = document.querySelectorAll('table.credit_group td.role');
+  roleCells.forEach(cell => {
+    if (isAlreadyInjected(cell)) return;
+
+    const titleLink = cell.querySelector(':scope > a[href*="/movie/"], :scope > a[href*="/tv/"]');
+    if (!titleLink) return;
+
+    const deepLink = parseTmdbToInfuse(titleLink.getAttribute('href'));
+    if (deepLink) {
+      const infuseLink = createInfuseIcon(deepLink, 'infuse-credit-link', '15px');
+      titleLink.parentNode.insertBefore(infuseLink, titleLink.nextSibling);
     }
   });
 }

@@ -1,6 +1,8 @@
-/* Premium styling for Infuse injection on TMDB */
+/* Theme-adaptive pure-icon styling for Infuse injection on TMDB.
+   Follows TMDB's native light/dark theme via color-scheme + light-dark()
+   (html defaults to color-scheme: light; html[data-theme="dark"] sets dark). */
 
-/* Common button style for consistency */
+/* Base bare icon button (cards, search, recommendations, episodes, seasons) */
 .infuse-btn-common {
     display: inline-flex !important;
     align-items: center !important;
@@ -8,126 +10,165 @@
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     white-space: nowrap !important;
-    height: auto !important;
-    min-height: unset !important;
-    max-height: unset !important;
-    min-width: unset !important;
-    width: fit-content !important;
     box-sizing: border-box !important;
-    background: linear-gradient(135deg, #ff5722 0%, #e64a19 100%);
-    color: white !important;
-    border-radius: 6px;
-    padding: 4px 10px;
-    margin-left: 10px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 13px;
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    cursor: pointer !important;
     text-decoration: none !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 3px 8px rgba(255, 87, 34, 0.3);
-    border: none;
-    gap: 10px;
-    vertical-align: middle;
-    line-height: normal;
+    vertical-align: middle !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-.infuse-btn-common:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 5px 12px rgba(255, 87, 34, 0.45);
-    background: linear-gradient(135deg, #ff7043 0%, #f4511e 100%);
+.infuse-btn-common:hover,
+.infuse-btn-common:focus-visible {
+    background: rgba(127, 127, 127, 0.14) !important;
+    background: light-dark(rgba(0, 0, 0, 0.055), rgba(255, 255, 255, 0.1)) !important;
+    border-color: rgba(255, 85, 0, 0.7) !important;
+    box-shadow: 0 0 8px rgba(255, 85, 0, 0.28) !important;
+    box-shadow: 0 0 8px light-dark(rgba(255, 85, 0, 0.22), rgba(255, 85, 0, 0.38)) !important;
+    transform: scale(1.06);
+    outline: none !important;
 }
 
 .infuse-btn-common:active {
-    transform: translateY(1px);
+    transform: scale(0.95);
 }
 
 .infuse-btn-common img {
-    display: inline-block !important;
+    display: block !important;
     margin: 0 !important;
     padding: 0 !important;
-    border-radius: 3px !important;
+    border-radius: 0 !important;
+    object-fit: contain !important;
     flex-shrink: 0 !important;
     max-width: unset !important;
     max-height: unset !important;
+    pointer-events: none !important;
+    opacity: 0.94;
+    transition: opacity 0.15s ease;
 }
 
-.infuse-btn-text {
-    font-family: inherit;
-    line-height: 1;
-    white-space: nowrap !important;
-    display: inline-block !important;
+.infuse-btn-common:hover img,
+.infuse-btn-common:focus-visible img {
+    opacity: 1;
 }
 
-/* Header button specific style */
+/* Detail page header action button (matches TMDB 46x46 circular ul.actions buttons) */
 .infuse-inject-btn {
-    padding: 6px 14px;
-    font-size: 13px;
-    border-radius: 8px;
-    margin: 5px;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 50% !important;
+    margin: 0 !important;
+    background: rgba(3, 37, 65, 0.92) !important;
+    background: light-dark(rgba(3, 37, 65, 0.92), rgba(18, 31, 46, 0.9)) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+    backdrop-filter: blur(6px) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28) !important;
+}
+
+.infuse-inject-btn:hover,
+.infuse-inject-btn:focus-visible {
+    background: rgba(3, 37, 65, 0.96) !important;
+    background: light-dark(rgba(3, 37, 65, 0.96), rgba(30, 46, 66, 0.96)) !important;
+    border-color: #ff5500 !important;
+    box-shadow: 0 0 12px rgba(255, 85, 0, 0.5) !important;
+    transform: scale(1.06);
 }
 
 .infuse-inject-icon {
-    width: 20px;
-    height: 20px;
-    object-fit: contain;
+    width: 22px !important;
+    height: 22px !important;
+    object-fit: contain !important;
+    opacity: 1 !important;
 }
 
-/* Specific styling for the JustWatch/OTT filter section injection */
+/* Where to Watch / OTT provider tile (matches native square provider icons) */
 .ott_filter li.infuse-list-item {
     display: inline-flex;
     align-items: center;
     margin-right: 12px;
     height: 48px;
-    /* Match TMDB icons container height */
 }
 
 .infuse-provider-btn {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 8px !important;
     margin-left: 0 !important;
-    padding: 6px 12px;
+    background: rgba(127, 127, 127, 0.1) !important;
+    background: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.08)) !important;
+    border: 1px solid rgba(127, 127, 127, 0.22) !important;
+    border-color: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.16)) !important;
 }
 
-/* Episode and Season link specific tweaks */
+.infuse-provider-btn img {
+    width: 24px !important;
+    height: 24px !important;
+}
+
+/* Episode and Season inline icons */
 .infuse-episode-link,
 .infuse-season-inline-link {
-    margin-left: 12px !important;
-    padding: 3px 8px;
-    font-size: 12px;
-    vertical-align: middle;
-    transform: translateY(-3px);
+    margin-left: 8px !important;
+    vertical-align: middle !important;
+    transform: translateY(-1px);
+}
+
+.infuse-episode-link {
+    width: 26px !important;
+    height: 26px !important;
+}
+
+.infuse-episode-link img {
+    width: 18px !important;
+    height: 18px !important;
 }
 
 .infuse-season-inline-link {
-    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    width: 28px !important;
+    height: 28px !important;
 }
 
-.infuse-season-inline-link:hover {
-    transform: scale(1.05) translateY(-1px);
+.infuse-season-inline-link img {
+    width: 20px !important;
+    height: 20px !important;
 }
 
-.infuse-search-result-btn {
-    display: inline-flex !important;
-    margin-top: 4px !important;
-    margin-left: 0 !important;
-    /* Force left alignment with title */
-    padding: 3px 10px;
-    font-size: 11px;
-    border-radius: 4px;
-    width: fit-content !important;
+.infuse-season-inline-link:hover,
+.infuse-season-inline-link:focus-visible {
+    transform: translateY(-1px) scale(1.08);
 }
 
-.infuse-search-result-btn img {
-    width: 12px !important;
-    height: 12px !important;
-}
-
-/* Container to force the search button to its own line below Name and Date */
+/* Search Result Card */
 .infuse-search-btn-container {
     width: 100% !important;
     display: block !important;
     clear: both;
+    margin-top: 2px !important;
+    line-height: 1;
+}
+
+.infuse-search-result-btn {
+    width: 24px !important;
+    height: 24px !important;
+    margin-left: 0 !important;
+}
+
+.infuse-search-result-btn img {
+    width: 18px !important;
+    height: 18px !important;
 }
 
 /* Ensure search card title area flows naturally */
@@ -139,7 +180,7 @@
     align-items: center;
 }
 
-/* Grid Card (Popular, etc.) specific button styling */
+/* Grid Card (Homepage, Popular, Discover, etc.) */
 .infuse-grid-btn-container {
     width: 100% !important;
     display: block !important;
@@ -149,49 +190,79 @@
 }
 
 .infuse-grid-btn {
-    padding: 3px 8px !important;
-    font-size: 11px !important;
-    border-radius: 4px;
+    width: 24px !important;
+    height: 24px !important;
     margin: 0 !important;
-    /* Force left alignment and match TMDB card spacing */
-    justify-content: flex-start !important;
-    gap: 8px !important;
-    line-height: 1 !important;
-    width: fit-content !important;
 }
 
 .infuse-grid-btn img {
-    width: 13px !important;
-    height: 13px !important;
+    width: 18px !important;
+    height: 18px !important;
 }
 
-/* Known For scroller (Person page) specific tweaks */
-ul.horizontal_media_list li a.infuse-grid-btn {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    white-space: nowrap !important;
-    width: fit-content !important;
-    min-width: unset !important;
-    height: auto !important;
-    max-height: unset !important;
-    justify-content: center !important;
-    margin: 4px auto 0 auto !important;
-}
-
-ul.horizontal_media_list li .infuse-grid-btn-container {
-    width: 100% !important;
-    display: flex !important;
-    justify-content: center !important;
-    margin-top: 4px !important;
+/* Known For scroller (Person page) specific tweaks:
+   Center the title+icon stack under the poster while aligning the icon
+   flush with the left edge of the title text itself. */
+ul.horizontal_media_list li p.infuse-known-for-p {
     text-align: center !important;
 }
 
+ul.horizontal_media_list li .infuse-known-for-stack {
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    max-width: 100% !important;
+}
+
+ul.horizontal_media_list li .infuse-known-for-stack > a.title {
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    text-align: left !important;
+}
+
+ul.horizontal_media_list li .infuse-grid-btn-container {
+    width: auto !important;
+    display: inline-flex !important;
+    justify-content: flex-start !important;
+    margin-top: 2px !important;
+    text-align: left !important;
+}
+
+ul.horizontal_media_list li a.infuse-grid-btn {
+    display: inline-flex !important;
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 0 !important;
+    max-height: unset !important;
+    justify-content: center !important;
+    margin: 0 !important;
+}
+
 ul.horizontal_media_list li a.infuse-grid-btn img {
-    display: inline-block !important;
-    width: 13px !important;
-    height: 13px !important;
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
     flex-shrink: 0 !important;
+}
+
+/* Person page credits list inline icon */
+.infuse-credit-link {
+    width: 22px !important;
+    height: 22px !important;
+    margin-left: 6px !important;
+    vertical-align: middle !important;
+    transform: translateY(-1px);
+}
+
+.infuse-credit-link img {
+    width: 15px !important;
+    height: 15px !important;
+}
+
+.infuse-credit-link:hover,
+.infuse-credit-link:focus-visible {
+    transform: translateY(-1px) scale(1.08);
 }
 
 /* Fix: Force TMDB recommendation card p-container to allow flex wrapping */
@@ -204,28 +275,29 @@ p.tv.flex {
     flex-wrap: wrap !important;
 }
 
-/* Recommendation Card specific button styling */
+/* Recommendation Card */
 .infuse-recommendation-btn-container {
     width: 100% !important;
     display: block !important;
-    margin-top: 4px;
+    margin-top: 2px;
+    line-height: 1;
 }
 
 .infuse-recommendation-btn {
-    padding: 3px 8px !important;
-    font-size: 11px !important;
-    border-radius: 4px;
+    width: 24px !important;
+    height: 24px !important;
     margin-left: 0 !important;
-    justify-content: flex-start !important;
-    gap: 8px !important;
 }
 
 .infuse-recommendation-btn img {
-    width: 13px !important;
-    height: 13px !important;
+    width: 17px !important;
+    height: 17px !important;
 }
 
-/* Glassmorphism for poster overlays if we add them */
-.card:hover .infuse-poster-overlay {
-    opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+    .infuse-btn-common,
+    .infuse-btn-common img {
+        transition: none !important;
+        transform: none !important;
+    }
 }
